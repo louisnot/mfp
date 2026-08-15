@@ -66,9 +66,9 @@ function StoreButtons() {
 }
 
 function Hero() {
-  // Season 1 starts Sep 1, 2026 at 2 PM Eastern. Sept is daylight-saving,
-  // so that's EDT (UTC-4) => 18:00 UTC.
-  const { d, h, m, s } = useCountdown(Date.UTC(2026, 8, 1, 18, 0, 0));
+  // Matches the backend's real Season 1 start (seasonService.js FIRST_SEASON_START):
+  // 2026-09-01T14:00:00Z = 10 AM Eastern.
+  const { d, h, m, s } = useCountdown(Date.UTC(2026, 8, 1, 14, 0, 0));
   return (
     <header className="hero">
       <span className="confetti" aria-hidden="true" />
