@@ -4,6 +4,9 @@ import TerritoryDemo from './TerritoryDemo.jsx';
 const IOS_URL = 'https://apps.apple.com/us/app/move-fat-potato/id6760516218';
 const ANDROID_URL = 'https://play.google.com/store/apps/details?id=com.louisnot.movefatpotato';
 
+// Resolve public assets against Vite's base so they work under /mfp/ on Pages.
+const ICON_URL = `${import.meta.env.BASE_URL}icon.png`;
+
 const HOW = [
   { icon: '🚶', tint: 'blue', title: 'Just walk', body: 'Your steps come straight from your phone’s health app. Every bit of ground you walk in real life turns into a square on the map.' },
   { icon: '🎨', tint: 'red', title: 'Claim the map', body: 'Every square you walk turns your team’s color — red, blue, or yellow. Whoever walked it last owns it, so steal your friends’ squares right back.' },
@@ -69,7 +72,7 @@ function Hero() {
     <header className="hero">
       <span className="confetti" aria-hidden="true" />
       <div className="hero__inner">
-        <img className="hero__icon" src="/icon.png" alt="Move Fat Potato" width="132" height="132" />
+        <img className="hero__icon" src={ICON_URL} alt="Move Fat Potato" width="132" height="132" />
         <span className="brand">Move Fat Potato</span>
 
         <h1 className="hero__title">
@@ -136,7 +139,7 @@ function Footer() {
   return (
     <footer className="footer">
       <span className="footer__brand">
-        <img className="footer__icon" src="/icon.png" alt="" width="34" height="34" /> Move Fat Potato
+        <img className="footer__icon" src={ICON_URL} alt="" width="34" height="34" /> Move Fat Potato
       </span>
       <p className="footer__tag">Walk. Take the map. Repeat.</p>
       <StoreButtons />
