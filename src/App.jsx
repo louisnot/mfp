@@ -5,12 +5,46 @@ const IOS_URL = 'https://apps.apple.com/us/app/move-fat-potato/id6760516218';
 const ANDROID_URL = 'https://play.google.com/store/apps/details?id=com.louisnot.movefatpotato';
 
 // Resolve public assets against Vite's base so they work under /mfp/ on Pages.
-const ICON_URL = `${import.meta.env.BASE_URL}icon.png`;
+const asset = (file) => `${import.meta.env.BASE_URL}${file}`;
+const ICON_URL = asset('icon.png');
+
+// Potator is not in the stores yet: its buttons say "Soon" until these are filled in.
+const POTATOR_IOS_URL = null;
+const POTATOR_ANDROID_URL = null;
+
+// Policy pages live in the steps-privacy repo (louisnot.github.io/steps-privacy).
+const PAGES = 'https://louisnot.github.io/steps-privacy';
+const LINKS = {
+  privacy: `${PAGES}/`,
+  potatorPrivacy: `${PAGES}/potator/`,
+  potatorSupport: `${PAGES}/potator/support.html`,
+  deleteAccount: `${PAGES}/delete-account/`,
+};
 
 const HOW = [
   { icon: '🚶', tint: 'blue', title: 'Just walk', body: 'Your steps come straight from your phone’s health app. Every bit of ground you walk in real life turns into a square on the map.' },
   { icon: '🎨', tint: 'red', title: 'Claim the map', body: 'Every square you walk turns your team’s color — red, blue, or yellow. Whoever walked it last owns it, so steal your friends’ squares right back.' },
   { icon: '🏆', tint: 'gold', title: 'Win the season', body: 'Squares stay yours for the whole season. When it ends, the team with the most colored-in map wins. Then it resets and everyone starts over.' },
+];
+
+// The words follow the in-game rules sheet (potator MenuView.swift, "How to play").
+const POTATOR_MOVES = [
+  { mark: 'dot', title: 'Split', body: 'Move to a green dot next to your potato. It splits in two, and both stay.' },
+  { mark: 'ring', title: 'Leap', body: 'Jump to a green ring two squares away. The potato lands there and leaves a gap behind.' },
+  { mark: 'recruit', title: 'Recruit', body: 'Every enemy touching the square you land on joins your side, diagonals included.' },
+];
+
+const POTATOR_SHOTS = [
+  { file: 'potator-menu.jpg', alt: 'Potator menu: the big potato, a trophy, and the ways to play', caption: 'Pick a game' },
+  { file: 'potator-board.jpg', alt: 'A Potator board: green dots and rings show where the selected potato can go', caption: 'Green dot to split, green ring to leap' },
+  { file: 'potator-studio.jpg', alt: 'The potato studio: bodies, eyes, mouths, hair and hats to choose from', caption: 'Dress up your potatoes' },
+];
+
+const POTATOR_MODES = [
+  { icon: '🤖', title: 'Play the computer', body: 'Easy, Medium or Hard. Practice as much as you like: your Elo is safe.' },
+  { icon: '🥔', title: 'Daily Potato', body: 'Everyone gets the same garden each day, a Hard one at weekends. Win it to keep your streak.' },
+  { icon: '🌍', title: 'Play online', body: 'Send a friend a game code, or play ranked and climb from 1500 Elo.' },
+  { icon: '📱', title: 'Pass and play', body: 'Two players, one phone.' },
 ];
 
 function useCountdown(target) {
@@ -44,23 +78,30 @@ function PlayIcon() {
   );
 }
 
-function StoreButtons() {
+// A store with no link yet shows a dimmed "Soon on the …" badge instead of a dead link.
+function StoreButtons({ ios = IOS_URL, android = ANDROID_URL }) {
+  const stores = [
+    { key: 'ios', url: ios, Icon: AppleIcon, live: 'Download on the', soon: 'Soon on the', name: 'App Store' },
+    { key: 'android', url: android, Icon: PlayIcon, live: 'Get it on', soon: 'Soon on', name: 'Google Play' },
+  ];
   return (
     <div className="stores">
-      <a className="store store--ios" href={IOS_URL} target="_blank" rel="noopener noreferrer">
-        <AppleIcon />
-        <span className="store__text">
-          <small>Download on the</small>
-          <strong>App Store</strong>
-        </span>
-      </a>
-      <a className="store store--android" href={ANDROID_URL} target="_blank" rel="noopener noreferrer">
-        <PlayIcon />
-        <span className="store__text">
-          <small>Get it on</small>
-          <strong>Google Play</strong>
-        </span>
-      </a>
+      {stores.map(({ key, url, Icon, live, soon, name }) => {
+        const inner = (
+          <>
+            <Icon />
+            <span className="store__text">
+              <small>{url ? live : soon}</small>
+              <strong>{name}</strong>
+            </span>
+          </>
+        );
+        return url ? (
+          <a key={key} className={`store store--${key}`} href={url} target="_blank" rel="noopener noreferrer">{inner}</a>
+        ) : (
+          <span key={key} className={`store store--${key} store--soon`}>{inner}</span>
+        );
+      })}
     </div>
   );
 }
@@ -87,6 +128,12 @@ function Hero() {
         </p>
 
         <StoreButtons />
+
+        <a className="hero__potator" href="#potator">
+          <img src={asset('potator-icon.png')} alt="" width="30" height="30" />
+          <span><b>New</b> Meet Potator, our board game</span>
+          <span className="hero__potator__arrow" aria-hidden="true">↓</span>
+        </a>
 
         <div className="season">
           <span className="season__label">🏆 Season&nbsp;1 kicks off in</span>
@@ -136,6 +183,76 @@ function Map() {
   );
 }
 
+function Potator() {
+  return (
+    <section className="potator" id="potator">
+      <div className="potator__inner">
+        <img className="potator__icon" src={asset('potator-icon.png')} alt="Potator" width="104" height="104" />
+        <span className="potator__kicker">A Move Fat Potato game · Coming soon</span>
+        <h2 className="potator__title">Potator</h2>
+        <p className="potator__lead">
+          For when your legs need a rest. Spread your potatoes across the garden, win over the
+          other side&rsquo;s, and hold the most when the board fills up.
+        </p>
+
+        <div className="potator__shots">
+          {POTATOR_SHOTS.map((shot) => (
+            <figure className="shot" key={shot.file}>
+              <img src={asset(shot.file)} alt={shot.alt} width="506" height="1100" loading="lazy" />
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <h3 className="potator__sub">Each turn, move one potato</h3>
+        <div className="how__grid potator__moves">
+          {POTATOR_MOVES.map((move) => (
+            <article className="step step--sprout" key={move.title}>
+              <span className={`pmark pmark--${move.mark}`} aria-hidden="true" />
+              <h3>{move.title}</h3>
+              <p>{move.body}</p>
+            </article>
+          ))}
+        </div>
+        <p className="potator__rules">
+          Nobody can land on a pit, but a potato can leap over one. The fire is your turn timer.
+          When the board is full, <strong>most potatoes wins</strong>.
+        </p>
+
+        <h3 className="potator__sub">Four ways to play</h3>
+        <div className="potator__modes">
+          {POTATOR_MODES.map((mode) => (
+            <article className="pmode" key={mode.title}>
+              <span className="pmode__icon" aria-hidden="true">{mode.icon}</span>
+              <div>
+                <h4>{mode.title}</h4>
+                <p>{mode.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="potator__account">
+          <img src={ICON_URL} alt="" width="56" height="56" />
+          <p>
+            <strong>One account for both games.</strong> Sign in with your Move Fat Potato account
+            and your big potato wears your MFP icon and frame. Win games to unlock new outfits in
+            the potato studio.
+          </p>
+        </div>
+
+        <StoreButtons ios={POTATOR_IOS_URL} android={POTATOR_ANDROID_URL} />
+
+        <nav className="potator__links" aria-label="Potator help">
+          <a href={LINKS.potatorPrivacy}>Privacy policy</a>
+          <a href={LINKS.potatorSupport}>Support</a>
+          <a href={LINKS.deleteAccount}>Delete your account</a>
+        </nav>
+      </div>
+    </section>
+  );
+}
+
 function Footer() {
   return (
     <footer className="footer">
@@ -144,6 +261,12 @@ function Footer() {
       </span>
       <p className="footer__tag">Walk. Take the map. Repeat.</p>
       <StoreButtons />
+      <nav className="footer__links" aria-label="Policies">
+        <a href={LINKS.privacy}>Privacy policy</a>
+        <a href={LINKS.potatorPrivacy}>Potator privacy</a>
+        <a href={LINKS.potatorSupport}>Potator support</a>
+        <a href={LINKS.deleteAccount}>Delete your account</a>
+      </nav>
     </footer>
   );
 }
@@ -155,6 +278,7 @@ export default function App() {
       <main>
         <HowItWorks />
         <Map />
+        <Potator />
       </main>
       <Footer />
     </>
