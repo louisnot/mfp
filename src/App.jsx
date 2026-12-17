@@ -8,9 +8,9 @@ const ANDROID_URL = 'https://play.google.com/store/apps/details?id=com.louisnot.
 const asset = (file) => `${import.meta.env.BASE_URL}${file}`;
 const ICON_URL = asset('icon.png');
 
-// Potator is not in the stores yet: its buttons say "Soon" until these are filled in.
-const POTATOR_IOS_URL = null;
-const POTATOR_ANDROID_URL = null;
+// Potator is "Fat Potator Board" in both stores. A null here shows a "Soon" badge instead.
+const POTATOR_IOS_URL = 'https://apps.apple.com/us/app/fat-potator-board/id6840457882';
+const POTATOR_ANDROID_URL = 'https://play.google.com/store/apps/details?id=com.louisnot.potator';
 
 // Policy pages live in the steps-privacy repo (louisnot.github.io/steps-privacy).
 const PAGES = 'https://louisnot.github.io/steps-privacy';
@@ -30,7 +30,7 @@ const HOW = [
 // The words follow the in-game rules sheet (potator MenuView.swift, "How to play").
 const POTATOR_MOVES = [
   { mark: 'dot', title: 'Split', body: 'Move to a green dot next to your potato. It splits in two, and both stay.' },
-  { mark: 'ring', title: 'Leap', body: 'Jump to a green ring two squares away. The potato lands there and leaves a gap behind.' },
+  { mark: 'ring', title: 'Leap', body: 'Jump to a green ring two squares away, straight up, down, left or right. The potato lands there and leaves a gap behind.' },
   { mark: 'recruit', title: 'Recruit', body: 'Every enemy touching the square you land on joins your side, diagonals included.' },
 ];
 
@@ -41,10 +41,10 @@ const POTATOR_SHOTS = [
 ];
 
 const POTATOR_MODES = [
-  { icon: '🤖', title: 'Play the computer', body: 'Easy, Medium or Hard. Practice as much as you like: your Elo is safe.' },
+  { icon: '🤖', title: 'Play the computer', body: 'Easy, Medium or Hard. Practice as much as you like.' },
   { icon: '🥔', title: 'Daily Potato', body: 'Everyone gets the same garden each day, a Hard one at weekends. Win it to keep your streak.' },
-  { icon: '🌍', title: 'Play online', body: 'Send a friend a game code, or play ranked and climb from 1500 Elo.' },
   { icon: '📱', title: 'Pass and play', body: 'Two players, one phone.' },
+  { icon: '🌍', title: 'Play online', body: 'Not in the game yet. It will come in an update.' },
 ];
 
 function useCountdown(target) {
@@ -188,7 +188,7 @@ function Potator() {
     <section className="potator" id="potator">
       <div className="potator__inner">
         <img className="potator__icon" src={asset('potator-icon.png')} alt="Potator" width="104" height="104" />
-        <span className="potator__kicker">A Move Fat Potato game · Coming soon</span>
+        <span className="potator__kicker">A Move Fat Potato game</span>
         <h2 className="potator__title">Potator</h2>
         <p className="potator__lead">
           For when your legs need a rest. Spread your potatoes across the garden, win over the
@@ -219,7 +219,7 @@ function Potator() {
           When the board is full, <strong>most potatoes wins</strong>.
         </p>
 
-        <h3 className="potator__sub">Four ways to play</h3>
+        <h3 className="potator__sub">Ways to play</h3>
         <div className="potator__modes">
           {POTATOR_MODES.map((mode) => (
             <article className="pmode" key={mode.title}>
@@ -233,11 +233,10 @@ function Potator() {
         </div>
 
         <div className="potator__account">
-          <img src={ICON_URL} alt="" width="56" height="56" />
+          <img src={asset('potator-icon.png')} alt="" width="56" height="56" />
           <p>
-            <strong>One account for both games.</strong> Sign in with your Move Fat Potato account
-            and your big potato wears your MFP icon and frame. Win games to unlock new outfits in
-            the potato studio.
+            <strong>No account needed.</strong> Download it and play, even offline. Win games to
+            unlock new outfits in the potato studio.
           </p>
         </div>
 
