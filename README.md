@@ -1,20 +1,13 @@
 # mfp-show
 
-A small React showcase site for **Move Fat Potato** — the fitness game where your
-real-world steps claim territory. It presents the game and the codebase behind it:
-the `fatboy-back` API and the `fatboy-front` (iOS / Android) clients.
+The website of **Move Fat Potato** and **Fat Potator Board** (Potator): https://louisnot.github.io/mfp/. Both store
+listings point to https://louisnot.github.io/, which forwards here (repo `louisnot/louisnot.github.io`, which also holds
+`app-ads.txt`). A push to `main` publishes the site.
 
-Single-page, dark, game-y design with a few interactive bits:
-
-- **Live territory war grid** — click/drag to walk tiles for your team (red / blue / yellow); rival bots fight back, and tiles stolen 3× catch 🔥.
-- **Season countdown** — ticks down to Season 1 (2026-08-25 14:00 UTC).
-- **Cosmetics builder** — mix a profile emoji with an achievement ring, live preview.
-- **Achievements gallery** — filterable by Steps / Exploration / War / Hall of Fame.
-- **Leaderboard + Hall of Fame** — King of the Week vs. the roasted Fatboy.
-- **Tech stack + REST endpoint reference.**
-
-All content mirrors the real backend (`services/*`, `prisma/schema.prisma`) and iOS
-models so the showcase stays faithful to what the app actually ships.
+- **Season countdown**: to the end of the running season, or the start of the next. The dates are `SEASONS` in
+  `src/App.jsx`: add the next season there. Past the last one, no countdown shows.
+- **Map demo**: click or drag to take squares; two made-up rivals take them back.
+- **Potator**: moves, ways to play, store links, privacy, support and account deletion.
 
 ## Run
 
@@ -40,6 +33,5 @@ React 18 + Vite 6. No UI framework — hand-written CSS in `src/styles.css`.
 src/
   App.jsx           # page layout + all sections
   TerritoryDemo.jsx # interactive territory-war grid
-  data.js           # game content pulled from the real codebase
   styles.css        # design system
 ```

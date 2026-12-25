@@ -23,8 +23,8 @@ const LINKS = {
 
 const HOW = [
   { icon: '🚶', tint: 'blue', title: 'Just walk', body: 'Your steps come straight from your phone’s health app. Every bit of ground you walk in real life turns into a square on the map.' },
-  { icon: '🎨', tint: 'red', title: 'Claim the map', body: 'Every square you walk turns your team’s color — red, blue, or yellow. Whoever walked it last owns it, so steal your friends’ squares right back.' },
-  { icon: '🏆', tint: 'gold', title: 'Win the season', body: 'Squares stay yours for the whole season. When it ends, the team with the most colored-in map wins. Then it resets and everyone starts over.' },
+  { icon: '🎨', tint: 'red', title: 'Claim the map', body: 'Every square you walk becomes yours, in your own color. Whoever walked it last owns it, so anyone can take it from you, your friends included.' },
+  { icon: '🏆', tint: 'gold', title: 'Win the season', body: 'A season lasts about two months. When it ends, the player holding the most squares is crowned. Then the map is wiped and everyone starts over.' },
 ];
 
 // The words follow the in-game rules sheet (potator MenuView.swift, "How to play").
@@ -35,31 +35,62 @@ const POTATOR_MOVES = [
 ];
 
 const POTATOR_SHOTS = [
-  { file: 'potator-menu.jpg', alt: 'Potator menu: the big potato, a trophy, and the ways to play', caption: 'Pick a game' },
+  { file: 'potator-menu.jpg', alt: 'Potator menu: the big potato, a Daily Potato streak of 3, and the ways to play, online included', caption: 'Pick a game' },
   { file: 'potator-board.jpg', alt: 'A Potator board: green dots and rings show where the selected potato can go', caption: 'Green dot to split, green ring to leap' },
   { file: 'potator-studio.jpg', alt: 'The potato studio: bodies, eyes, mouths, hair and hats to choose from', caption: 'Dress up your potatoes' },
 ];
 
 const POTATOR_MODES = [
   { icon: '🤖', title: 'Play the computer', body: 'Easy, Medium or Hard. Practice as much as you like.' },
-  { icon: '🥔', title: 'Daily Potato', body: 'Everyone gets the same garden each day, a Hard one at weekends. Win it to keep your streak.' },
+  { icon: '🥔', title: 'Daily Potato', body: 'Everyone gets the same garden each day, a Hard one at weekends. Win it to keep your streak. Lose it, and 7,500 steps in Move Fat Potato earn you a second try.' },
   { icon: '📱', title: 'Pass and play', body: 'Two players, one phone.' },
-  { icon: '🌍', title: 'Play online', body: 'Not in the game yet. It will come in an update.' },
+  { icon: '🌍', title: 'Play online', body: 'Climb the leaderboard in ranked games, or invite a friend with a code.' },
 ];
 
-function useCountdown(target) {
+// The game's season dates, the same as SEASON_CALENDAR in the backend's seasonService.js.
+// Add the next season here once its dates are set. Past the last one, no countdown shows.
+const SEASONS = [
+  { number: 3, startsAt: Date.UTC(2026, 11, 3, 15), endsAt: Date.UTC(2027, 1, 1, 15) },
+];
+
+// What the hero counts down to: the end of the season being played, or the start of the next one.
+function seasonCountdown(now) {
+  const season = SEASONS.find((s) => now < s.endsAt);
+  if (!season) return null;
+  const started = now >= season.startsAt;
+  const left = (started ? season.endsAt : season.startsAt) - now;
+  return {
+    label: `Season\u00a0${season.number} ${started ? 'ends' : 'starts'} in`,
+    units: [
+      ['Days', Math.floor(left / 86400000)],
+      ['Hrs', Math.floor((left % 86400000) / 3600000)],
+      ['Min', Math.floor((left % 3600000) / 60000)],
+      ['Sec', Math.floor((left % 60000) / 1000)],
+    ],
+  };
+}
+
+function SeasonCountdown() {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const diff = Math.max(0, target - now);
-  return {
-    d: Math.floor(diff / 86400000),
-    h: Math.floor((diff % 86400000) / 3600000),
-    m: Math.floor((diff % 3600000) / 60000),
-    s: Math.floor((diff % 60000) / 1000),
-  };
+  const countdown = seasonCountdown(now);
+  if (!countdown) return null;
+  return (
+    <div className="season">
+      <span className="season__label">🏆 {countdown.label}</span>
+      <div className="countdown">
+        {countdown.units.map(([unit, value]) => (
+          <div className="countdown__unit" key={unit}>
+            <span className="countdown__num">{String(value).padStart(2, '0')}</span>
+            <span className="countdown__lbl">{unit}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function AppleIcon() {
@@ -107,9 +138,6 @@ function StoreButtons({ ios = IOS_URL, android = ANDROID_URL }) {
 }
 
 function Hero() {
-  // Matches the backend's real Season 1 start (seasonService.js FIRST_SEASON_START):
-  // 2026-09-01T14:00:00Z = 10 AM Eastern.
-  const { d, h, m, s } = useCountdown(Date.UTC(2026, 8, 1, 14, 0, 0));
   return (
     <header className="hero">
       <span className="confetti" aria-hidden="true" />
@@ -123,8 +151,9 @@ function Hero() {
         </h1>
 
         <p className="hero__sub">
-          It&rsquo;s a walking game. Every street you walk gets colored in for your team.
-          Out-walk your friends, take over the map, and be on top when the season ends.
+          It&rsquo;s a walking game. Every street you walk gets colored in as yours. Make a group
+          with your friends: whoever walks the most is crowned King, whoever walks the least is
+          the Fatboy, and the King sets the Fatboy a dare.
         </p>
 
         <StoreButtons />
@@ -135,17 +164,7 @@ function Hero() {
           <span className="hero__potator__arrow" aria-hidden="true">↓</span>
         </a>
 
-        <div className="season">
-          <span className="season__label">🏆 Season&nbsp;1 kicks off in</span>
-          <div className="countdown">
-            {[['Days', d], ['Hrs', h], ['Min', m], ['Sec', s]].map(([u, v]) => (
-              <div className="countdown__unit" key={u}>
-                <span className="countdown__num">{String(v).padStart(2, '0')}</span>
-                <span className="countdown__lbl">{u}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <SeasonCountdown />
       </div>
     </header>
   );
@@ -175,8 +194,8 @@ function Map() {
     <section className="map">
       <h2 className="map__title">Give it a try</h2>
       <p className="map__lead">
-        Pick a team and color in the squares &mdash; the other teams are already going for it.
-        Grab this map and take it over.
+        Pick your color and take some squares. Two rivals are already walking this map, and they
+        will take yours back.
       </p>
       <TerritoryDemo />
     </section>
@@ -235,8 +254,8 @@ function Potator() {
         <div className="potator__account">
           <img src={asset('potator-icon.png')} alt="" width="56" height="56" />
           <p>
-            <strong>No account needed.</strong> Download it and play, even offline. Win games to
-            unlock new outfits in the potato studio.
+            <strong>No account needed to start.</strong> Download it and play, even offline. You only
+            sign in to play people online. Win games to unlock new outfits in the potato studio.
           </p>
         </div>
 
